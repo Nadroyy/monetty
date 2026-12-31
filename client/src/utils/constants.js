@@ -8,6 +8,8 @@ export const CATEGORIES = ['Comida', 'Transporte', 'Ocio', 'Sueldo', 'Servicios'
  */
 export const EXPENSE_CATEGORIES = ['Comida', 'Transporte', 'Ocio', 'Servicios', 'Salud', 'Educación', 'Otros'];
 
+export const ACCOUNTS = ['Dale!', 'Nequi', 'Daviplata', 'Efectivo', 'Otro'];
+
 /**
  * Colores de Tailwind por categoría
  */
@@ -19,7 +21,8 @@ export const CATEGORY_COLORS = {
   Servicios: 'bg-yellow-400',
   Salud: 'bg-pink-400',
   Educación: 'bg-indigo-400',
-  Otros: 'bg-gray-400'
+  Otros: 'bg-gray-400',
+  Traslado: 'bg-teal-400'
 };
 
 /**

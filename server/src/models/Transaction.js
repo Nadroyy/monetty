@@ -16,11 +16,11 @@ module.exports = (sequelize) => {
       }
     },
     type: {
-      type: DataTypes.ENUM('income', 'expense'),
+      type: DataTypes.ENUM('income', 'expense', 'transfer'),
       allowNull: false,
       validate: {
         notEmpty: { msg: 'El tipo es obligatorio.' },
-        isIn: { args: [['income', 'expense']], msg: 'El tipo debe ser "income" o "expense".' }
+        isIn: { args: [['income', 'expense', 'transfer']], msg: 'El tipo no es válido.' }
       }
     },
     amount: {
@@ -32,15 +32,27 @@ module.exports = (sequelize) => {
       }
     },
     category: {
-      type: DataTypes.ENUM('Comida', 'Transporte', 'Ocio', 'Sueldo', 'Servicios', 'Salud', 'Educación', 'Otros'),
+      type: DataTypes.ENUM('Comida', 'Transporte', 'Ocio', 'Sueldo', 'Servicios', 'Salud', 'Educación', 'Otros', 'Traslado'),
       allowNull: false,
       validate: {
         notEmpty: { msg: 'La categoría es obligatoria.' },
         isIn: {
-          args: [['Comida', 'Transporte', 'Ocio', 'Sueldo', 'Servicios', 'Salud', 'Educación', 'Otros']],
+          args: [['Comida', 'Transporte', 'Ocio', 'Sueldo', 'Servicios', 'Salud', 'Educación', 'Otros', 'Traslado']],
           msg: 'La categoría no es válida.'
         }
       }
+    },
+    account: {
+      type: DataTypes.STRING(32),
+      allowNull: true
+    },
+    from_account: {
+      type: DataTypes.STRING(32),
+      allowNull: true
+    },
+    to_account: {
+      type: DataTypes.STRING(32),
+      allowNull: true
     },
     description: {
       type: DataTypes.STRING(255),

@@ -8,6 +8,9 @@ Monetty es una aplicación personal que permite llevar el control total de ingre
 - ¿En qué me gasto más?
 - ¿Cuánto me queda a fin de mes?
 - ¿He gastado mucho en comidas esta semana?
+- ¿Cuánto moví entre mis propias cuentas sin contarlo como gasto?
+
+Los movimientos pueden asociarse a Dale!, Nequi, Daviplata, efectivo u otra cuenta. Se puede guardar el saldo inicial de cada cuenta y Monetty calcula el saldo actual con los movimientos posteriores, incluyendo traslados entre cuentas propias sin sumarlos como ingreso ni gasto. La app no inicia sesión en billeteras ni se conecta automáticamente a ellas; las transacciones se registran desde la aplicación.
 
 ## 🏗️ Arquitectura del Sistema
 
@@ -137,6 +140,8 @@ VITE_API_URL=http://localhost:5000/api
 | POST | /api/transactions | Crear transacción | Sí (JWT) |
 | PUT | /api/transactions/:id | Actualizar transacción | Sí (JWT) |
 | DELETE | /api/transactions/:id | Eliminar transacción | Sí (JWT) |
+| GET | /api/accounts | Consultar saldos calculados por cuenta | Sí (JWT) |
+| PUT | /api/accounts/:account | Guardar saldo inicial y fecha de corte | Sí (JWT) |
 | GET | /api/pending-payments | Listar pagos pendientes | Sí (JWT) |
 | POST | /api/pending-payments | Crear pago pendiente | Sí (JWT) |
 | PUT | /api/pending-payments/:id | Actualizar pago pendiente | Sí (JWT) |

@@ -10,12 +10,14 @@ import TransactionSkeleton from '../components/SkeletonRow';
 import CategoryChart from '../components/CategoryChart';
 import Filters from '../components/Filters';
 import PendingPaymentList from '../components/PendingPaymentList';
+import AccountsPanel from '../components/AccountsPanel';
 
 const Dashboard = () => {
   const { user } = useAuth();
   const { loading } = useTransactions();
   const [showForm, setShowForm] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
+  const [accountsRefreshKey, setAccountsRefreshKey] = useState(0);
 
   const handleEdit = (transaction) => {
     setEditingTransaction(transaction);
@@ -30,6 +32,7 @@ const Dashboard = () => {
   const handleCloseForm = () => {
     setShowForm(false);
     setEditingTransaction(null);
+    setAccountsRefreshKey(key => key + 1);
   };
 
   return (
@@ -44,6 +47,10 @@ const Dashboard = () => {
 
         {/* Resumen superior */}
         <Summary onAddExpense={handleQuickExpense} />
+
+        <div className="mt-6">
+          <AccountsPanel refreshKey={accountsRefreshKey} />
+        </div>
 
         {/* Gráfico y filtros */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">

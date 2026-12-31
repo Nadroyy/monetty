@@ -38,6 +38,7 @@ if (config.url) {
 const User = require('./User')(sequelize);
 const Transaction = require('./Transaction')(sequelize);
 const PendingPayment = require('./PendingPayment')(sequelize);
+const AccountBalance = require('./AccountBalance')(sequelize);
 
 // Definir relaciones
 User.hasMany(Transaction, { foreignKey: 'user_id', as: 'transactions', onDelete: 'CASCADE' });
@@ -46,12 +47,16 @@ Transaction.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 User.hasMany(PendingPayment, { foreignKey: 'user_id', as: 'pendingPayments', onDelete: 'CASCADE' });
 PendingPayment.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
+User.hasMany(AccountBalance, { foreignKey: 'user_id', as: 'accountBalances', onDelete: 'CASCADE' });
+AccountBalance.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
 const db = {
   sequelize,
   Sequelize,
   User,
   Transaction,
-  PendingPayment
+  PendingPayment,
+  AccountBalance
 };
 
 module.exports = db;

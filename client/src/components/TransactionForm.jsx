@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
-import { CATEGORIES } from '../utils/constants';
+import { ACCOUNTS, CATEGORIES, EXPENSE_CATEGORIES } from '../utils/constants';
 import { todayISO } from '../utils/format';
 
 const TransactionForm = ({ transaction, onClose }) => {
@@ -13,23 +13,54 @@ const TransactionForm = ({ transaction, onClose }) => {
     amount: transaction?.amount || '',
     category: transaction?.category || 'Comida',
     description: transaction?.description || '',
-    date: transaction?.date?.split('T')[0] || todayISO()
+    date: transaction?.date?.split('T')[0] || todayISO(),
+    account: transaction?.account || (isEditing ? '' : 'Nequi'),
+    from_account: transaction?.from_account || 'Nequi',
+    to_account: transaction?.to_account || 'Daviplata'
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const categories = formData.type === 'transfer'
+    ? ['Traslado']
+    : formData.type === 'expense'
+      ? EXPENSE_CATEGORIES
+      : CATEGORIES;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleTypeChange = (type) => {
+    setFormData(prev => {
+      const availableCategories = type === 'expense' ? EXPENSE_CATEGORIES : CATEGORIES;
+      const category = type === 'transfer'
+        ? 'Traslado'
+        : availableCategories.includes(prev.category)
+          ? prev.category
+          : type === 'expense' ? 'Comida' : 'Otros';
+
+      return { ...prev, type, category };
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (formData.type === 'transfer' && formData.from_account === formData.to_account) {
+      setError('Las cuentas de origen y destino deben ser distintas.');
+      return;
+    }
     setLoading(true);
 
     try {
-      const data = { ...formData, amount: parseFloat(formData.amount) };
+      const data = {
+        ...formData,
+        amount: parseFloat(formData.amount),
+        account: formData.type === 'transfer' ? null : formData.account,
+        from_account: formData.type === 'transfer' ? formData.from_account : null,
+        to_account: formData.type === 'transfer' ? formData.to_account : null
+      };
 
       if (isEditing) {
         await updateTransaction(transaction.id, data);
@@ -72,10 +103,10 @@ const TransactionForm = ({ transaction, onClose }) => {
           {/* Tipo */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Tipo</label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, type: 'income' }))}
+                onClick={() => handleTypeChange('income')}
                 className={`py-2 px-4 rounded-lg font-medium transition ${
                   formData.type === 'income'
                     ? 'bg-green-500 text-white'
@@ -86,7 +117,7 @@ const TransactionForm = ({ transaction, onClose }) => {
               </button>
               <button
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, type: 'expense' }))}
+                onClick={() => handleTypeChange('expense')}
                 className={`py-2 px-4 rounded-lg font-medium transition ${
                   formData.type === 'expense'
                     ? 'bg-red-500 text-white'
@@ -95,8 +126,71 @@ const TransactionForm = ({ transaction, onClose }) => {
               >
                 Gasto
               </button>
+              <button
+                type="button"
+                onClick={() => handleTypeChange('transfer')}
+                className={`py-2 px-3 rounded-lg font-medium transition ${
+                  formData.type === 'transfer'
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                Traslado
+              </button>
             </div>
           </div>
+
+          {formData.type === 'transfer' ? (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="from_account" className="block text-sm font-medium text-gray-700 mb-1">
+                  Desde
+                </label>
+                <select
+                  id="from_account"
+                  name="from_account"
+                  value={formData.from_account}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"
+                  required
+                >
+                  {ACCOUNTS.map(account => <option key={account} value={account}>{account}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="to_account" className="block text-sm font-medium text-gray-700 mb-1">
+                  Hacia
+                </label>
+                <select
+                  id="to_account"
+                  name="to_account"
+                  value={formData.to_account}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"
+                  required
+                >
+                  {ACCOUNTS.map(account => <option key={account} value={account}>{account}</option>)}
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="account" className="block text-sm font-medium text-gray-700 mb-1">
+                Cuenta
+              </label>
+              <select
+                id="account"
+                name="account"
+                value={formData.account}
+                onChange={handleChange}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
+                required
+              >
+                <option value="" disabled>Selecciona una cuenta</option>
+                {ACCOUNTS.map(account => <option key={account} value={account}>{account}</option>)}
+              </select>
+            </div>
+          )}
 
           {/* Monto */}
           <div>
@@ -130,7 +224,7 @@ const TransactionForm = ({ transaction, onClose }) => {
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
               required
             >
-              {CATEGORIES.map(cat => (
+              {categories.map(cat => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
@@ -148,7 +242,9 @@ const TransactionForm = ({ transaction, onClose }) => {
               value={formData.description}
               onChange={handleChange}
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
-              placeholder="Ej: Almuerzo en restaurante"
+              placeholder={formData.type === 'transfer'
+                ? 'Ej: Pasar dinero de Nequi a Daviplata'
+                : 'Ej: Almuerzo en restaurante'}
               required
               minLength={2}
               maxLength={255}

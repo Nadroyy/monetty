@@ -1,4 +1,4 @@
-import { Trash2, Edit2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { Trash2, Edit2, ArrowUpCircle, ArrowDownCircle, ArrowLeftRight } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
 import { formatCurrency, formatDate } from '../utils/format';
 
@@ -45,21 +45,34 @@ const TransactionList = ({ onEdit }) => {
                 <td className="px-6 py-4">
                   {t.type === 'income' ? (
                     <ArrowUpCircle className="text-green-500" size={20} />
+                  ) : t.type === 'transfer' ? (
+                    <ArrowLeftRight className="text-teal-600" size={20} />
                   ) : (
                     <ArrowDownCircle className="text-red-500" size={20} />
                   )}
                 </td>
-                <td className="px-6 py-4 text-sm font-medium text-gray-800">{t.description}</td>
+                <td className="px-6 py-4 text-sm font-medium text-gray-800">
+                  {t.description}
+                  <p className="text-xs font-normal text-gray-400 mt-1">
+                    {t.type === 'transfer'
+                      ? `${t.from_account} → ${t.to_account}`
+                      : t.account || 'Cuenta sin especificar'}
+                  </p>
+                </td>
                 <td className="px-6 py-4">
                   <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
-                    {t.category}
+                    {t.type === 'transfer' ? 'Traslado' : t.category}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-500">{formatDate(t.date)}</td>
                 <td className={`px-6 py-4 text-sm font-bold text-right ${
-                  t.type === 'income' ? 'text-green-600' : 'text-red-600'
+                  t.type === 'income'
+                    ? 'text-green-600'
+                    : t.type === 'transfer'
+                      ? 'text-teal-700'
+                      : 'text-red-600'
                 }`}>
-                  {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
+                  {t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}{formatCurrency(t.amount)}
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center justify-center gap-2">
@@ -92,19 +105,28 @@ const TransactionList = ({ onEdit }) => {
             <div className="flex items-center gap-3">
               {t.type === 'income' ? (
                 <ArrowUpCircle className="text-green-500 shrink-0" size={24} />
+              ) : t.type === 'transfer' ? (
+                <ArrowLeftRight className="text-teal-600 shrink-0" size={24} />
               ) : (
                 <ArrowDownCircle className="text-red-500 shrink-0" size={24} />
               )}
               <div>
                 <p className="text-sm font-medium text-gray-800">{t.description}</p>
-                <p className="text-xs text-gray-400">{t.category} · {formatDate(t.date)}</p>
+                <p className="text-xs text-gray-400">
+                  {t.type === 'transfer' ? `${t.from_account} → ${t.to_account}` : t.account || 'Cuenta sin especificar'}
+                  {' · '}{formatDate(t.date)}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span className={`text-sm font-bold ${
-                t.type === 'income' ? 'text-green-600' : 'text-red-600'
+                t.type === 'income'
+                  ? 'text-green-600'
+                  : t.type === 'transfer'
+                    ? 'text-teal-700'
+                    : 'text-red-600'
               }`}>
-                {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
+                {t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}{formatCurrency(t.amount)}
               </span>
               <button
                 onClick={() => onEdit(t)}

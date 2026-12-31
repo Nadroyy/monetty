@@ -38,7 +38,7 @@ const getTransactions = async (req, res) => {
 // POST /api/transactions
 const createTransaction = async (req, res) => {
   try {
-    const { type, amount, category, description, date } = req.body;
+    const { type, amount, category, description, date, account, from_account, to_account } = req.body;
     const userId = req.user.id;
 
     const transaction = await Transaction.create({
@@ -47,7 +47,10 @@ const createTransaction = async (req, res) => {
       amount,
       category,
       description,
-      date
+      date,
+      account,
+      from_account,
+      to_account
     });
 
     res.status(201).json({
@@ -68,7 +71,7 @@ const createTransaction = async (req, res) => {
 const updateTransaction = async (req, res) => {
   try {
     const { id } = req.params;
-    const { type, amount, category, description, date } = req.body;
+    const { type, amount, category, description, date, account, from_account, to_account } = req.body;
     const userId = req.user.id;
 
     // Verificar que la transacción pertenece al usuario
@@ -81,7 +84,7 @@ const updateTransaction = async (req, res) => {
       });
     }
 
-    await existing.update({ type, amount, category, description, date });
+    await existing.update({ type, amount, category, description, date, account, from_account, to_account });
 
     res.json({
       success: true,

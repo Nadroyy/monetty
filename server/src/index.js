@@ -8,6 +8,7 @@ const { sequelize } = require('./models');
 const authRoutes = require('./routes/auth.routes');
 const transactionRoutes = require('./routes/transaction.routes');
 const pendingRoutes = require('./routes/pending.routes');
+const accountRoutes = require('./routes/account.routes');
 const errorHandler = require('./middleware/errorHandler.middleware');
 const requestLogger = require('./middleware/requestLogger.middleware');
 const logger = require('./utils/logger');
@@ -24,6 +25,7 @@ app.use(requestLogger); // Log de cada petición HTTP
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/pending-payments', pendingRoutes);
+app.use('/api/accounts', accountRoutes);
 
 // Ruta de salud
 app.get('/api/health', (req, res) => {

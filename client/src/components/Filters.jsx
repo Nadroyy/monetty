@@ -69,6 +69,7 @@ const Filters = () => {
             <option value="">Todos</option>
             <option value="income">Ingresos</option>
             <option value="expense">Gastos</option>
+            <option value="transfer">Traslados</option>
           </select>
         </div>
 
