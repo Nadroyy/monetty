@@ -146,6 +146,11 @@ const Register = () => {
               </>
             )}
           </button>
+          {loading && (
+            <p role="status" className="text-center text-xs text-gray-500">
+              El servidor puede tardar más de 50 segundos en despertar. Si no responde, te mostraremos un error.
+            </p>
+          )}
         </form>
 
         <p className="text-center text-gray-500 text-sm mt-6">

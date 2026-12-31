@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 45000,
+  timeout: 90000,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -12,7 +12,7 @@ const api = axios.create({
 
 export const getApiErrorMessage = (error, fallbackMessage) => {
   if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
-    return 'El servidor está tardando demasiado en responder. Puede estar iniciando o tener un problema de conexión. Intenta de nuevo.';
+    return 'El servidor no respondió después de 90 segundos. Puede estar iniciando o tener un problema de conexión. Intenta de nuevo más tarde.';
   }
 
   if (error?.response?.status >= 500) {
