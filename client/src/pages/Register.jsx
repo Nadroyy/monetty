@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserPlus, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { getApiErrorMessage } from '../services/api';
 
 const Register = () => {
   const [name, setName] = useState('');
@@ -28,7 +29,7 @@ const Register = () => {
       await register(name, email, password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Error al registrar el usuario');
+      setError(getApiErrorMessage(err, 'Error al registrar el usuario'));
     } finally {
       setLoading(false);
     }
@@ -48,7 +49,7 @@ const Register = () => {
 
         {/* Error */}
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 flex items-center gap-2">
             <AlertCircle size={18} />
             <span className="text-sm">{error}</span>
           </div>
